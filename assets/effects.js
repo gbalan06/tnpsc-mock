@@ -3,7 +3,7 @@
 // high: rockets and flower pots. mid: flower pots and two rockets. low: sparks rising from a lamp.
 // It runs for a few seconds and stops. On slow phones it switches to fewer sparks and a coarser canvas. With "reduce motion" on, it paints one still picture.
 function celebrate(cv, tier) {
-  const g = cv.getContext('2d');
+  const g = cv.getContext('2d'), box = cv.parentElement;
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const COLORS = ['#ffd36b', '#ff7a9c', '#6fe3f2', '#8fabff', '#8ff0a4', '#ff9f5a'];
   const GOLD = ['#ffd36b', '#ffb347', '#fff1c2'];
@@ -18,7 +18,9 @@ function celebrate(cv, tier) {
 
   function size() {
     const d = Math.min(lite ? 1 : 2, devicePixelRatio || 1);
-    W = cv.clientWidth; H = cv.clientHeight;
+    // Measure the card, never the canvas: an unstyled canvas would grow on every resize and push the result off the page.
+    W = Math.min(box.clientWidth, 1600); H = Math.min(box.clientHeight, 900);
+    cv.style.cssText += `;position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none`;
     cv.width = W * d; cv.height = H * d;
     g.setTransform(d, 0, 0, d, 0, 0); g.lineCap = 'round';
   }
@@ -85,7 +87,7 @@ function celebrate(cv, tier) {
   }
 
   const watch = new ResizeObserver(() => { size(); if (still) picture(); });
-  size(); watch.observe(cv);
+  size(); watch.observe(box);
   if (still) { cv.style.opacity = .6; return; }
   requestAnimationFrame(function frame(ms) {
     if (!cv.isConnected) return watch.disconnect();

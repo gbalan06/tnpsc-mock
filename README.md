@@ -30,6 +30,10 @@ Then open http://localhost:8000. Opening `index.html` directly from disk does no
 - `data/<year>.json`: questions and answers
 - `tools/check_data.py`: run this after editing a data file
 
+## After changing a script or stylesheet
+
+Raise the number in `?v=2` on every asset link in `index.html` and `exam.html`, and keep it the same everywhere. Otherwise returning visitors can get a new page with an old stylesheet from their browser cache.
+
 ## Question format
 
 | Field | Meaning |

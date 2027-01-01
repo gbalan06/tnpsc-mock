@@ -115,24 +115,28 @@ function start() {
   app.innerHTML = `<div class="wrap"><div class="panel">
     <h1>${title()}</h1>
     <p>${t(`தேர்வு நடந்த நாள்: ${paper.date[0]}`, `Exam held on ${paper.date[1]}`)}</p>
+    ${open ? `<p class="resume">${t(`நீங்கள் பாதியில் நிறுத்திய தேர்வு உள்ளது: ${Object.keys(old.a).length} விடைகள், ${mins(old.left)} நிமிடங்கள் மீதம்.`, `You have an unfinished test: ${Object.keys(old.a).length} answered, ${mins(old.left)} minutes left.`)}</p>` : ''}
+    <form class="who" id="who" novalidate>
+      <label for="name">${t('உங்கள் பெயர்', 'Your name')}</label>
+      <div class="go">
+        <div class="field">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.6-4.2 3.8-6.3 8-6.3s7.4 2.1 8 6.3"/></svg>
+          <input id="name" type="text" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="name-err name-hint">
+        </div>
+        <button type="button" class="btn main" id="${open ? 'resume' : 'fresh'}">${open ? t('தொடர்க', 'Continue') : t('தேர்வைத் தொடங்கு', 'Start test')}</button>
+      </div>
+      <p class="err" id="name-err" role="alert"></p>
+      <p class="hint" id="name-hint">${t('முடிவில் உங்கள் பெயரைக் காட்ட மட்டுமே. இந்தச் சாதனத்திலேயே இருக்கும், எங்களுக்கு அனுப்பப்படாது.', 'Only to show your name on the result. It stays on this device and is not sent to us.')}</p>
+    </form>
+    ${open ? `<button type="button" class="btn" id="fresh">${t('புதிதாகத் தொடங்கு', 'Start again')}</button>` : ''}
+    ${old && old.done ? `<button type="button" class="btn" id="last">${t('கடைசி முடிவைப் பார்', 'See last result')}</button>` : ''}
+    <h2>${t('தொடங்கும் முன்', 'Before you start')}</h2>
     <ul>
       <li>${t(`${qs.length} வினாக்கள், ${fmt(qs.length * MARK)} மதிப்பெண், ${mins(total())} நிமிடங்கள்.`, `${qs.length} questions, ${fmt(qs.length * MARK)} marks, ${mins(total())} minutes.`)}</li>
       <li>${t('சரியான விடைக்கு 1.5 மதிப்பெண். தவறான விடைக்கு மதிப்பெண் குறைக்கப்படாது.', '1.5 marks for a correct answer. Nothing is taken off for a wrong one.')}</li>
       <li>${t('விடை தெரியாவிட்டால் (E) தேர்வு செய்யுங்கள். உண்மையான தேர்வில் எந்த வினாவையும் காலியாக விடக்கூடாது.', 'If you do not know the answer, choose (E). In the real exam no question may be left blank.')}</li>
       <li>${t('நேரம் முடிந்ததும் தேர்வு தானாகவே முடிவடையும். பக்கத்தை மூடினால் நேரம் நிற்கும்; பிறகு தொடரலாம்.', 'The test ends by itself when time runs out. Closing the page pauses the clock, and you can continue later.')}</li>
-    </ul>
-    ${open ? `<p class="resume">${t(`நீங்கள் பாதியில் நிறுத்திய தேர்வு உள்ளது: ${Object.keys(old.a).length} விடைகள், ${mins(old.left)} நிமிடங்கள் மீதம்.`, `You have an unfinished test: ${Object.keys(old.a).length} answered, ${mins(old.left)} minutes left.`)}</p>` : ''}
-    <form class="who" id="who" novalidate>
-      <label for="name">${t('உங்கள் பெயர்', 'Your name')}</label>
-      <input id="name" type="text" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="name-err name-hint">
-      <p class="err" id="name-err" role="alert"></p>
-      <p class="hint" id="name-hint">${t('முடிவில் காட்ட மட்டுமே. இந்தச் சாதனத்திலேயே இருக்கும், எங்களுக்கு அனுப்பப்படாது.', 'Only to show on your result. It stays on this device and is not sent to us.')}</p>
-    </form>
-    <div class="acts">
-      ${open ? `<button type="button" class="btn main" id="resume">${t('தொடர்க', 'Continue')}</button>` : ''}
-      <button type="button" class="btn ${open ? '' : 'main'}" id="fresh">${open ? t('புதிதாகத் தொடங்கு', 'Start again') : t('தேர்வைத் தொடங்கு', 'Start test')}</button>
-      ${old && old.done ? `<button type="button" class="btn" id="last">${t('கடைசி முடிவைப் பார்', 'See last result')}</button>` : ''}
-    </div></div></div>`;
+    </ul></div></div>`;
   const box = $('#name');
   box.value = cleanName((open && old.name) || store.get('name'));
   box.oninput = () => { $('#name-err').innerHTML = ''; box.removeAttribute('aria-invalid'); };
@@ -364,7 +368,7 @@ function result() {
   $('#items').onclick = e => { const l = e.target.closest('[data-ql]'); if (l) { qlang = l.dataset.ql; store.set('qlang', qlang); review(); } };
   if (!n.wrong && filter === 'wrong') filter = 'all';
   review(); scrollTo(0, 0);
-  celebrate($('#fx'), tier);
+  try { celebrate($('#fx'), tier); } catch { $('#fx').remove(); } // the effect must never get in the way of the result
 }
 function review() {
   const sets = {
