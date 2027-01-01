@@ -3,7 +3,7 @@
 Free TNPSC Group 4 mock tests built from previous question papers, by [Happie Max](https://happiemax.com).
 Live at https://tnpscmock.happiemax.com
 
-It is a static site with no build step, no server and no tracking. Answers and scores stay in the visitor's browser.
+It is a static site with no build step, no server and no tracking. The visitor's name, answers and scores stay in their browser.
 
 ## Papers
 
@@ -25,6 +25,7 @@ Then open http://localhost:8000. Opening `index.html` directly from disk does no
 
 - `index.html`, `assets/home.js`: landing page
 - `exam.html`, `assets/exam.js`: test, timer, OMR sheet, scoring and review
+- `assets/effects.js`: crackers and lamp effects on the result card. The score limits for each effect are in `result()` in `assets/exam.js` (`tier`)
 - `assets/common.js`: list of papers and parts
 - `data/<year>.json`: questions and answers
 - `tools/check_data.py`: run this after editing a data file

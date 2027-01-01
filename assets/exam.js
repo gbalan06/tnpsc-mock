@@ -106,6 +106,7 @@ function ask({ h, p, yes, no }) {
 const total = () => qs.length * SECONDS_PER_QUESTION;
 const save = () => store.set(KEY, st);
 const mins = s => Math.round(s / 60);
+const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const title = () => t(`குரூப் 4, ${paper.id}: ${part.name[0]}`, `Group 4, ${paper.id}: ${part.name[1]}`);
 
 function start() {
@@ -121,18 +122,36 @@ function start() {
       <li>${t('நேரம் முடிந்ததும் தேர்வு தானாகவே முடிவடையும். பக்கத்தை மூடினால் நேரம் நிற்கும்; பிறகு தொடரலாம்.', 'The test ends by itself when time runs out. Closing the page pauses the clock, and you can continue later.')}</li>
     </ul>
     ${open ? `<p class="resume">${t(`நீங்கள் பாதியில் நிறுத்திய தேர்வு உள்ளது: ${Object.keys(old.a).length} விடைகள், ${mins(old.left)} நிமிடங்கள் மீதம்.`, `You have an unfinished test: ${Object.keys(old.a).length} answered, ${mins(old.left)} minutes left.`)}</p>` : ''}
+    <form class="who" id="who" novalidate>
+      <label for="name">${t('உங்கள் பெயர்', 'Your name')}</label>
+      <input id="name" type="text" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="name-err name-hint">
+      <p class="err" id="name-err" role="alert"></p>
+      <p class="hint" id="name-hint">${t('முடிவில் காட்ட மட்டுமே. இந்தச் சாதனத்திலேயே இருக்கும், எங்களுக்கு அனுப்பப்படாது.', 'Only to show on your result. It stays on this device and is not sent to us.')}</p>
+    </form>
     <div class="acts">
       ${open ? `<button type="button" class="btn main" id="resume">${t('தொடர்க', 'Continue')}</button>` : ''}
       <button type="button" class="btn ${open ? '' : 'main'}" id="fresh">${open ? t('புதிதாகத் தொடங்கு', 'Start again') : t('தேர்வைத் தொடங்கு', 'Start test')}</button>
       ${old && old.done ? `<button type="button" class="btn" id="last">${t('கடைசி முடிவைப் பார்', 'See last result')}</button>` : ''}
     </div></div></div>`;
-  if (open) $('#resume').onclick = () => { st = old; run(); };
+  const box = $('#name');
+  box.value = cleanName((open && old.name) || store.get('name'));
+  box.oninput = () => { $('#name-err').innerHTML = ''; box.removeAttribute('aria-invalid'); };
+  const takeName = () => {
+    const name = cleanName(box.value);
+    if (/\p{L}/u.test(name)) { store.set('name', name); return name; }
+    $('#name-err').innerHTML = t('தொடங்க உங்கள் பெயரை எழுதுங்கள்.', 'Type your name to start.');
+    box.setAttribute('aria-invalid', 'true'); box.focus(); return '';
+  };
+  $('#who').onsubmit = e => { e.preventDefault(); $(open ? '#resume' : '#fresh').click(); };
+  if (open) $('#resume').onclick = () => { const name = takeName(); if (name) { st = old; st.name = name; save(); run(); } };
   if (old && old.done) $('#last').onclick = () => { st = old; result(); };
   $('#fresh').onclick = async () => {
+    const name = takeName();
+    if (!name) return;
     if (open && !await ask({
       h: t('புதிதாகத் தொடங்கவா?', 'Start again?'), p: t('முந்தைய விடைகள் அழிக்கப்படும்.', 'Your earlier answers will be erased.'),
       yes: t('புதிதாகத் தொடங்கு', 'Start again'), no: t('வேண்டாம்', 'Cancel') })) return;
-    st = { a: {}, m: [], cur: qs[0].n, left: total(), done: false };
+    st = { name, a: {}, m: [], cur: qs[0].n, left: total(), done: false };
     save(); run();
   };
 }
@@ -282,20 +301,35 @@ function result() {
   const n = { right: 0, wrong: 0, skipped: 0 };
   qs.forEach(q => n[outcome(q)]++);
   const max = qs.length * MARK, score = marksIn(qs), used = mins(total() - st.left), free = qs.filter(q => q.a === 'ALL').length;
-  let gate = '';
+  let gate = '', passed = true;
   if (partId === 'all' || partId === 'tamil') {
     const tm = marksIn(qs.filter(q => q.t === 'tamil')), okA = tm >= 60, okT = partId === 'tamil' || score >= 90;
-    gate = `<div class="gate${okA && okT ? '' : ' no'}">${
+    passed = okA && okT;
+    gate = `<div class="gate${passed ? '' : ' no'}">${
       !okA ? t(`பகுதி அ: ${fmt(tm)} / 150. குறைந்தபட்சம் 60 தேவை.`, `Part A: ${fmt(tm)} / 150. You need at least 60.`)
       : !okT ? t(`பகுதி அ: ${fmt(tm)} / 150, தகுதி உண்டு. ஆனால் மொத்தம் குறைந்தபட்சம் 90 தேவை.`, `Part A: ${fmt(tm)} / 150, qualified. But the total must be at least 90.`)
       : t(`பகுதி அ: ${fmt(tm)} / 150. குறைந்தபட்சத் தகுதி பெற்றுள்ளீர்கள்.`, `Part A: ${fmt(tm)} / 150. You meet the minimum qualifying mark.`)
     }<small>${t('இது குறைந்தபட்சத் தகுதி மட்டுமே. பணிக்கான கட்-ஆஃப் மதிப்பெண் வேறு.', 'This is only the minimum. The cut-off for selection is separate.')}</small></div>`;
   }
+  const tier = !passed || score < max * .3 ? 'low' : score < max * .6 ? 'mid' : 'high';
+  const who = cleanName(st.name), to = who ? `, <span class="to">${esc(who)}</span>!` : '!';
+  const [head, say] = {
+    high: [t(`வாழ்த்துகள்${to}`, `Congratulations${to}`), t('அருமையான மதிப்பெண். இதே வேகத்தில் தொடருங்கள்.', 'That is a great score. Keep it up.')],
+    mid: [t(`நல்ல முயற்சி${to}`, `Good effort${to}`), t('நல்ல அடித்தளம் இருக்கிறது. தவறான விடைகளைப் பார்த்துவிட்டு மீண்டும் எழுதுங்கள்.', 'You have a good base. Go through the wrong answers, then take it again.')],
+    low: [t(`தளராதீர்கள்${to}`, `Don’t give up${to}`), t('இது பயிற்சிதான். கீழே உள்ள சரியான விடைகளைப் படித்துவிட்டு மீண்டும் முயலுங்கள்.', 'This is only practice. Study the correct answers below and try again.')],
+  }[tier];
   const subs = Object.keys(TOPICS).map(k => [k, qs.filter(q => q.t === k)]).filter(x => x[1].length);
   app.innerHTML = `<div class="wrap">
     <div class="panel">
-      <h1>${title()}</h1>
-      <div class="score"><strong>${fmt(score)}</strong><span class="num">/ ${fmt(max)}</span></div>
+      <div class="stage ${tier}"><canvas id="fx" aria-hidden="true"></canvas>
+        <p class="which">${title()}</p>
+        <h1${/\S{14}/.test(who) ? ' class="long"' : ''}>${head}</h1>
+        <div class="score"><strong>${fmt(score)}</strong><span class="num">/ ${fmt(max)}</span></div>
+        <p class="say">${say}</p>
+        ${tier === 'low' ? `<svg class="lamp" viewBox="0 0 120 92" width="120" height="92" aria-hidden="true">
+          <g class="flame"><path fill="#ffb347" d="M60 4C73 23 78 35 72 45C68 52 52 52 48 45C42 35 47 23 60 4Z"/><path fill="#fff1c2" d="M60 22C66 32 68 38 65 43C63 47 57 47 55 43C52 38 54 32 60 22Z"/></g>
+          <path fill="#a8492a" d="M8 50H112C108 76 88 88 60 88S12 76 8 50Z"/><ellipse cx="60" cy="50" rx="52" ry="8" fill="#d9743c"/><ellipse cx="60" cy="50" rx="42" ry="5" fill="#5e2412"/></svg>` : ''}
+      </div>
       <ul class="tally">
         <li class="c"><b>${n.right}</b>${t('சரி', 'Correct')}</li><li class="w"><b>${n.wrong}</b>${t('தவறு', 'Wrong')}</li>
         <li><b>${n.skipped}</b>${t('காலி அல்லது (E)', 'Blank or (E)')}</li><li><b>${used}</b>${t('நிமிடங்கள்', 'Minutes used')}</li>
@@ -330,6 +364,7 @@ function result() {
   $('#items').onclick = e => { const l = e.target.closest('[data-ql]'); if (l) { qlang = l.dataset.ql; store.set('qlang', qlang); review(); } };
   if (!n.wrong && filter === 'wrong') filter = 'all';
   review(); scrollTo(0, 0);
+  celebrate($('#fx'), tier);
 }
 function review() {
   const sets = {
