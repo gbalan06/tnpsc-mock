@@ -32,7 +32,7 @@ Then open http://localhost:8000. Opening `index.html` directly from disk does no
 
 ## After changing a script or stylesheet
 
-Raise the number in `?v=2` on every asset link in `index.html` and `exam.html`, and keep it the same everywhere. Otherwise returning visitors can get a new page with an old stylesheet from their browser cache.
+Raise the `?v=` number on every asset link in `index.html` and `exam.html`, and keep it the same everywhere. Otherwise returning visitors can get a new page with an old stylesheet from their browser cache.
 
 ## Question format
 

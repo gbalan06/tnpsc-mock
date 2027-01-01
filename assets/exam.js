@@ -166,9 +166,10 @@ function run() {
   if (!byN.has(st.cur)) st.cur = qs[0].n;
   app.innerHTML = `
     <div class="bar"><div class="in">
-      <div class="name">${title()}<small class="num" id="done"></small></div>
+      <div class="name"><span class="ttl">${title()}</span><small class="num" id="done"></small></div>
       <div class="clock" id="clock" role="timer"></div>
       <button type="button" class="btn" id="open-sheet" aria-label="OMR விடைத்தாள் / answer sheet">OMR</button>
+      <button type="button" class="btn" id="finish-top">${t('முடிக்க', 'Finish')}</button>
     </div></div>
     <div class="exam">
       <div class="qcard" id="q"></div>
@@ -189,7 +190,7 @@ function run() {
   qs.forEach(q => drawRow(q.n));
   $('#open-sheet').onclick = () => sheet(true);
   $('#close-sheet').onclick = () => sheet(false);
-  $('#finish').onclick = finish;
+  $('#finish').onclick = $('#finish-top').onclick = finish;
   $('#rows').onclick = e => { const b = e.target.closest('[data-go]'); if (b) { sheet(false); go(+b.dataset.go); } };
   $('#q').onclick = onQuestionClick;
   draw(); startClock();
@@ -206,7 +207,7 @@ function drawRow(n) {
 }
 function drawCount() {
   const n = Object.keys(st.a).length;
-  $('#done').innerHTML = t(`${n} / ${qs.length} விடையளித்தவை`, `${n} of ${qs.length} answered`);
+  $('#done').innerHTML = t(`<b>${n}/${qs.length}</b> விடைகள்`, `<b>${n}/${qs.length}</b> answered`);
   $('#count').innerHTML = t(`விடையளித்தவை ${n} · காலி ${qs.length - n} · குறித்தவை ${st.m.length}`, `Answered ${n} · Blank ${qs.length - n} · Marked ${st.m.length}`);
 }
 function draw() {

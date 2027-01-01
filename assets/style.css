@@ -172,7 +172,7 @@ sup,sub{line-height:0}
 .row.flag>span{background:var(--flag);color:#fff;border-radius:4px;padding:0 .3rem}
 .omr .end{padding:.7rem .9rem;border-top:1.6px solid var(--omr-line)}
 .omr .end .btn{width:100%}
-#close-sheet,#open-sheet{display:none}
+#close-sheet,#open-sheet,#finish-top{display:none}
 
 /* result */
 .panel:has(.stage){padding-top:0;overflow:hidden}
@@ -238,7 +238,8 @@ dialog .acts{display:flex;gap:.6rem;margin-top:1.25rem;flex-wrap:wrap}
   .exam{grid-template-columns:minmax(0,1fr);padding-bottom:6.5rem}
   .omr{position:fixed;inset:0;max-height:none;border:0;border-radius:0;z-index:20;visibility:hidden;transform:translateY(100%);transition:transform .22s ease,visibility .22s}
   .omr.open{visibility:visible;transform:none}
-  #close-sheet,#open-sheet{display:inline-flex}
+  #close-sheet,#open-sheet,#finish-top{display:inline-flex}
+  #finish-top{border-color:var(--blue);color:var(--blue)}
   .nav{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);margin:0;padding:.6rem .75rem calc(.6rem + env(safe-area-inset-bottom));flex-wrap:nowrap;gap:.45rem}
   .nav .btn{flex:1;padding-inline:.4rem;font-size:.95rem;min-height:48px}
   .nav .grow{margin-left:0}
@@ -247,12 +248,21 @@ dialog .acts{display:flex;gap:.6rem;margin-top:1.25rem;flex-wrap:wrap}
   .brand small{display:none}
   .tally{grid-template-columns:1fr 1fr}
   .hero .acts .btn{width:100%}
-  .bar .btn{padding-inline:.8rem}
+  .bar .in{gap:.5rem;padding-inline:.75rem}
+  .bar .btn{padding-inline:.65rem}
+  .bar .ttl{display:none}
+  .bar .name small{font-size:.85rem;line-height:1.25}
+  .bar .name b{display:block;font-size:1.05rem;color:var(--ink)}
+  .clock{font-size:1.25rem}
   .who .go .btn{flex:1 1 100%}
   .nav .btn{padding-inline:.25rem;font-size:clamp(.78rem,3.9vw,.95rem)}
   table.m{font-size:clamp(.88rem,4.5vw,1.16rem);line-height:1.5}
   table.m td{padding-right:.7rem}
   table.m td:last-child{padding-right:0}
+}
+@media (max-width:340px){
+  .bar .btn{padding-inline:.45rem;font-size:.95rem}
+  .clock{font-size:1.15rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.stage{background:none;min-height:0}.stage *{color:#000!important;text-shadow:none!important}.stage canvas,.lamp{display:none}.top,.bar,.nav,.omr,.hm,.filters,.acts{display:none!important}}
