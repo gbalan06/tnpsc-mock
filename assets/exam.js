@@ -48,6 +48,19 @@ function block(s) {
   return out.join('');
 }
 const columns = (s, c) => `<span class="cols" style="--c:${c}">${s.split('|').map(x => `<span>${inline(x.trim())}</span>`).join('')}</span>`;
+// Match tables: shrink the text a little when a long Tamil word would run past the card. Split words only as a last resort.
+function fitTables() {
+  document.querySelectorAll('.tw').forEach(w => {
+    const m = w.firstElementChild, over = () => w.scrollWidth > w.clientWidth;
+    m.style.fontSize = m.style.overflowWrap = '';
+    if (!over()) return;
+    let px = parseFloat(getComputedStyle(m).fontSize);
+    while (over() && px > 13) m.style.fontSize = `${px = Math.max(13, px - .5)}px`;
+    if (over()) m.style.overflowWrap = 'anywhere';
+  });
+}
+addEventListener('resize', fitTables);
+document.fonts?.addEventListener?.('loadingdone', fitTables);
 const showEn = q => !q.qt || qlang !== 'ta';
 const showTa = q => !!q.qt && qlang !== 'en';
 
@@ -196,7 +209,7 @@ function draw() {
     const top = r.offsetTop - box.offsetTop;
     if (top < box.scrollTop || top + r.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 2;
   }
-  drawCount();
+  drawCount(); fitTables();
 }
 function go(n) { st.cur = n; save(); draw(); scrollTo(0, 0); }
 function step(d) { const q = qs[qs.indexOf(byN.get(st.cur)) + d]; if (q) go(q.n); }
@@ -331,6 +344,7 @@ function review() {
   const list = qs.filter(sets[filter][1]);
   $('#items').innerHTML = (list.some(q => q.qt) ? `<div style="margin-bottom:1rem">${langSwitch()}</div>` : '')
     + (list.map(card).join('') || `<p>${t('இந்தப் பட்டியலில் வினாக்கள் இல்லை.', 'No questions in this list.')}</p>`);
+  fitTables();
 }
 function card(q) {
   const a = st.a[q.n], o = outcome(q), keys = q.a === 'ALL' ? [] : q.a.split('/');

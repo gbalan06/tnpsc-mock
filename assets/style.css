@@ -118,7 +118,7 @@ details p{color:var(--muted);padding-bottom:.9rem;max-width:44rem}
 .qhead{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;margin-bottom:.9rem;color:var(--muted)}
 .qhead b{font-size:1.25rem;color:var(--ink)}
 .qhead .seg{margin-left:auto}
-.qtext{font-size:1.16rem;line-height:1.65;font-weight:500;overflow-wrap:anywhere}
+.qtext{font-size:1.16rem;line-height:1.65;font-weight:500;overflow-wrap:break-word}
 .qtext+.qtext{margin-top:.9rem;padding-top:.9rem;border-top:1px dashed var(--line)}
 .qtext p+p{margin-top:.3rem}
 .tw{overflow-x:auto;margin:.5rem 0}
@@ -213,6 +213,10 @@ dialog .acts{display:flex;gap:.6rem;margin-top:1.25rem;flex-wrap:wrap}
   .tally{grid-template-columns:1fr 1fr}
   .hero .acts .btn{width:100%}
   .bar .btn{padding-inline:.8rem}
+  .nav .btn{padding-inline:.25rem;font-size:clamp(.78rem,3.9vw,.95rem)}
+  table.m{font-size:clamp(.88rem,4.5vw,1.16rem);line-height:1.5}
+  table.m td{padding-right:.7rem}
+  table.m td:last-child{padding-right:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.top,.bar,.nav,.omr,.hm,.filters,.acts{display:none!important}}
